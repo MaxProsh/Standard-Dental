@@ -364,7 +364,7 @@ function draw(){
   const progress=Math.min(1,t/duration)
   const distance=len*progress*(1+.24*(1-progress))
   const q=p.getPointAtLength(distance)
-  const scale=(route&gt;=13?.82:1)*(.6+.4*Math.min(1,t/.55))
+  const scale=(route&gt;=13?.82:1)*(.6+.2*Math.min(1,t/.55))
   car.setAttribute(&#x27;transform&#x27;,&#x27;translate(&#x27;+q.x+&#x27; &#x27;+q.y+&#x27;) scale(&#x27;+scale+&#x27;)&#x27;)
   car.style.opacity=opacity
   for(const n of [trail,beam]){
