@@ -70,17 +70,13 @@ add('names','text',{x:x+dx,y:y+dy+7,'text-anchor':dx<0?'end':dx?'start':'middle'
 
 const paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 let time=paused?3:0,last=0
-const truck2=$('truck').cloneNode(true)
-truck2.id='truck2'
-$('map').append(truck2)
-const cars=[$('truck'),truck2]
-const cycle=14.5
-const schedule=[
- {route:3,start:0,duration:8.2,car:cars[0]},
- {route:6,start:1.8,duration:8.8,car:cars[1]},
- {route:13,start:9,duration:4.7,car:cars[0]},
- {route:14,start:11.4,duration:4.1,car:cars[1]}
-]
+const interval=2
+const schedule=[[3,7],[6,7.25],[13,4.7],[14,4.1]].map(([route,duration],i)=>{
+ const car=i?$('truck').cloneNode(true):$('truck')
+ if(i){car.id='truck'+(i+1);$('map').append(car)}
+ return {route,duration,start:i*interval,car}
+})
+const cycle=interval*schedule.length
 paths.forEach(({p,trail,beam,dot})=>{
  p.style.opacity=.18
  dot.remove()
@@ -90,13 +86,12 @@ function draw(){
  const phase=time%2.5/2.5
  ring.setAttribute('r',14+phase*19)
  ring.style.opacity=1-phase
- for(const car of cars)car.style.opacity=0
  for(const {route,start,duration,car} of schedule){
-  const t=(time-start)%cycle
+  const t=time<start?-1:(time-start)%cycle
   const {p,len,trail,beam}=paths[route]
   const active=t>=0&&t<duration+.7
   trail.style.display=beam.style.display=active?'':'none'
-  if(!active){p.style.opacity=.18;continue}
+  if(!active){car.style.opacity=0;p.style.opacity=.18;continue}
   const opacity=Math.min(1,t/.35,(duration+.7-t)/.4)
   p.style.opacity=.18+.74*opacity
   const progress=Math.min(1,t/duration)
@@ -115,7 +110,7 @@ function draw(){
 }
 let visible=false,raf=0
 function frame(t){
- if(t-last>=30){time+=Math.min(.08,(t-last)/1000);last=t;draw()}
+ if(t-last>=30){time+=(t-last)/1000;last=t;draw()}
  raf=requestAnimationFrame(frame)
 }
 function playback(){
