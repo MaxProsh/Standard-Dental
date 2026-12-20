@@ -74,36 +74,36 @@ const truck2=$('truck').cloneNode(true)
 truck2.id='truck2'
 $('map').append(truck2)
 const cars=[$('truck'),truck2]
-const pairs=[[3,6],[13,14]]
-let current=-1
+const cycle=14.5
+const schedule=[
+ {route:3,start:0,duration:8.2,car:cars[0]},
+ {route:6,start:1.8,duration:8.8,car:cars[1]},
+ {route:13,start:9,duration:4.7,car:cars[0]},
+ {route:14,start:11.4,duration:4.1,car:cars[1]}
+]
+paths.forEach(({p,trail,beam,dot})=>{
+ p.style.opacity=.18
+ dot.remove()
+ trail.style.display=beam.style.display='none'
+})
 function draw(){
  const phase=time%2.5/2.5
  ring.setAttribute('r',14+phase*19)
  ring.style.opacity=1-phase
- const clock=time%16
- const group=clock<10?0:1
- const t=group?clock-10:clock
- const duration=group?5:9
- if(current!==group){
-  current=group
-  paths.forEach(({p,trail,beam,dot},i)=>{
-   const active=pairs[group].includes(i)
-   p.style.opacity=active?.92:.18
-   dot.style.display='none'
-   for(const n of [trail,beam])n.style.display=active?'':'none'
-  })
- }
- const progress=Math.min(1,t/duration)
- const f=progress+(group?.5:.2)*progress*(1-progress)
- const points=pairs[group].map(i=>paths[i].p.getPointAtLength(paths[i].len*f))
- const separation=Math.hypot(points[1].x-points[0].x,points[1].y-points[0].y)
- const scale=Math.min(group?.82:1,separation/68)
- for(const [index,car] of cars.entries()){
-  const {len,trail,beam}=paths[pairs[group][index]]
-  const distance=len*f
-  const q=points[index]
+ for(const car of cars)car.style.opacity=0
+ for(const {route,start,duration,car} of schedule){
+  const t=(time-start)%cycle
+  const {p,len,trail,beam}=paths[route]
+  const active=t>=0&&t<duration+.7
+  trail.style.display=beam.style.display=active?'':'none'
+  if(!active){p.style.opacity=.18;continue}
+  const opacity=Math.min(1,t/.35,(duration+.7-t)/.4)
+  p.style.opacity=.18+.74*opacity
+  const progress=Math.min(1,t/duration)
+  const distance=len*progress*(1+.24*(1-progress))
+  const q=p.getPointAtLength(distance)
+  const scale=(route>=13?.82:1)*(.6+.4*Math.min(1,t/.55))
   car.setAttribute('transform','translate('+q.x+' '+q.y+') scale('+scale+')')
-  const opacity=Math.min(1,(duration+1-t)*2.5)
   car.style.opacity=opacity
   for(const n of [trail,beam]){
    const l=Math.min(distance,92)
