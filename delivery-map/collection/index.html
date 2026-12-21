@@ -52,4 +52,25 @@ a:hover,small,b{color:#60fef9}small{font:14px monospace;margin-right:18px}b{font
 <path d="M157.983 20.5994V16.0781H157.41V18.0457H154.345V16.0781H153.772V20.5994H154.345V18.6317H157.41V20.5994H157.983Z" fill="white" />
 <path d="M163.224 20.5994V16.0781H162.648L159.708 19.7416V16.0781H159.135V20.5994H159.708L162.648 16.9424V20.5994H163.224Z" fill="white" />
 <path d="M168 20.5994V20.0133H164.948V18.6317H167.662V18.0457H164.948V16.6641H168V16.0781H164.372V20.5994H168Z" fill="white" />
-</svg><a href="../02.html?v=12">Исходная карта ↗</a></header><section><a href="neon.html"><span><small>01</small>Neon Premium</span><b>↗</b></a><iframe src="neon.html" title="Neon Premium"></iframe></section><section><a href="cyber.html"><span><small>02</small>Cyber Logistics</span><b>↗</b></a><iframe src="cyber.html" title="Cyber Logistics"></iframe></section><section><a href="holo.html"><span><small>03</small>Holographic Map</span><b>↗</b></a><iframe src="holo.html" title="Holographic Map"></iframe></section></html>
+</svg><a href="../02.html?v=12">Исходная карта ↗</a></header><section><a href="neon.html?lite=1"><span><small>01</small>Neon Premium</span><b>↗</b></a><iframe src="neon.html?lite=1" title="Neon Premium"></iframe></section><section><a href="cyber.html?lite=1"><span><small>02</small>Cyber Logistics</span><b>↗</b></a><iframe src="cyber.html?lite=1" title="Cyber Logistics"></iframe></section><section><a href="holo.html?lite=1"><span><small>03</small>Holographic Map</span><b>↗</b></a><iframe src="holo.html?lite=1" title="Holographic Map"></iframe></section><script>
+const maps=[...document.querySelectorAll('iframe')]
+let current,pending=false
+function choose(){
+ pending=false
+ let best=null,score=0
+ for(const map of maps){
+  const r=map.getBoundingClientRect()
+  const coverage=Math.min(innerHeight,r.bottom)-Math.max(0,r.top)
+  const value=coverage-Math.abs(r.top+r.height/2-innerHeight/2)*.1
+  if(value>score){best=map;score=value}
+ }
+ if(scrollY<=2)best=maps[0]
+ else if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)best=maps[maps.length-1]
+ if(current===best)return
+ current=best
+ for(const map of maps)map.contentWindow.postMessage({type:'map-active',active:map===current},'*')
+}
+for(const map of maps)map.onload=()=>{current=undefined;choose()}
+function update(){if(!pending){pending=true;requestAnimationFrame(choose)}}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update);choose()
+</script></html>
